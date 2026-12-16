@@ -1,149 +1,225 @@
-document.querySelector("#download").addEventListener("click", function () {
-    var path = "./Resume.pdf";
-    window.open(path, "_blank");
-});
+(() => {
+  "use strict";
 
-document
-    .querySelectorAll(".coursework")[0]
-    .addEventListener("click", function () {
-        alert(
-            "Relevant Coursework: Foundations of Programming Languages, Parallel Computing, Data Mining, Advanced Operating Systems, Mobile Application Development, Algorithms, Software Engineering, for AI."
-        );
-    });
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 
-document
-    .querySelectorAll(".coursework")[1]
-    .addEventListener("click", function () {
-        alert(
-            "Relevant Coursework: Object-oriented programming, Database Management System, RTOS, Computer Organization & Architecture, Cyber Security and Laws, Internet of Things. "
-        );
-        
-    });
+  /* ---------- Theme (toggle squash lives in CSS) ---------- */
+  const root = document.documentElement;
+  const toggle = $("#theme-toggle");
+  const metaTheme = $('meta[name="theme-color"]');
 
-document
-    .querySelectorAll(".coursework")[2]
-    .addEventListener("click", function () {
-        alert(
-            "Relevant Coursework: Programming in C++, Data Structures and Algorithms, System Programming, Fundamentals of Operating Systems, Database Management System, Advanced Network, Administration, Data Warehousing, Software Design."
-        );
-    });
+  function applyTheme(theme, persist) {
+    root.dataset.theme = theme;
+    toggle.setAttribute("aria-checked", String(theme === "dark"));
+    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0A1411" : "#EDF2EE");
+    if (persist) {
+      try { localStorage.setItem("theme", theme); } catch (e) { /* storage unavailable */ }
+    }
+  }
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light", false);
+  toggle.addEventListener("click", () =>
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true)
+  );
 
-document.querySelector(".darkMode").addEventListener("click", darkMode);
-function darkMode() {
-    //light mode
-    if (document.firstElementChild.getAttribute("data-bs-theme") === "dark") {
-        document.firstElementChild.removeAttribute("data-bs-theme");
-        document.querySelector(".darkMode").innerHTML =
-            "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='currentColor' class='bi bi-brightness-high mb-1' viewBox='0 0 16 16'> <path d='M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708'/> </svg>";
-        document.querySelector("#navbar2").classList.remove("bg-dark");
-        document.querySelector("#navbar2").classList.add("bg-light");
-        document.querySelector("#download").classList.add("btn-outline-dark");
-        document.querySelector("#download").classList.remove("btn-outline-light");
-        document.querySelector("#work").classList.remove("btn-light");
-        document.querySelector("#work").classList.add("btn-dark");
-        document.querySelector("#profile").classList.remove("shad-dark");
-        document.querySelector("#profile").classList.add("shad");
+  /* ---------- Tap pill glide ---------- */
+  function glide(container, activeEl) {
+    const pill = $(".pill", container);
+    const items = $$(".item", container);
+    let current = activeEl || items[0];
 
-        document.querySelector("#proj1").addEventListener("mouseover", function () {
-            document.querySelector("#proj1").classList.remove("tile-shad-dark");
-            document.querySelector("#proj1").classList.add("tile-shad");
-        });
-        document.querySelector("#proj1").addEventListener("mouseout", function () {
-            document.querySelector("#proj1").classList.remove("tile-shad");
-        });
-
-        document.querySelector("#proj2").addEventListener("mouseover", function () {
-            document.querySelector("#proj2").classList.remove("tile-shad-dark");
-            document.querySelector("#proj2").classList.add("tile-shad");
-        });
-        document.querySelector("#proj2").addEventListener("mouseout", function () {
-            document.querySelector("#proj2").classList.remove("tile-shad");
-        });
-
-        document.querySelector("#proj3").addEventListener("mouseover", function () {
-            document.querySelector("#proj3").classList.remove("tile-shad-dark");
-            document.querySelector("#proj3").classList.add("tile-shad");
-        });
-        document.querySelector("#proj3").addEventListener("mouseout", function () {
-            document.querySelector("#proj3").classList.remove("tile-shad");
-        });
-
-
-        //dark mode
-    } else {
-        document.firstElementChild.setAttribute("data-bs-theme", "dark");
-        document.querySelector(".darkMode").innerHTML =
-            "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='currentColor' class='bi bi-brightness-high-fill mb-1' viewBox='0 0 16 16'> <path d='M12 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708' /> </svg>";
-        document.querySelector("#navbar2").classList.remove("bg-light");
-        document.querySelector("#navbar2").classList.add("bg-dark");
-        document.querySelector("#download").classList.remove("btn-outline-dark");
-        document.querySelector("#download").classList.add("btn-outline-light");
-        document.querySelector("#work").classList.remove("btn-dark");
-        document.querySelector("#work").classList.add("btn-light");
-        document.querySelector("#profile").classList.remove("shad");
-        document.querySelector("#profile").classList.add("shad-dark");
-
-        document.querySelector("#proj1").addEventListener("mouseover", function () {
-            document.querySelector("#proj1").classList.add("tile-shad-dark");
-        });
-
-        document.querySelector("#proj1").addEventListener("mouseout", function () {
-            document.querySelector("#proj1").classList.remove("tile-shad-dark");
-        });
-
-        document.querySelector("#proj2").addEventListener("mouseover", function () {
-        document.querySelector("#proj2").classList.add("tile-shad-dark");
-    });
-
-    document.querySelector("#proj2").addEventListener("mouseout", function () {
-        document.querySelector("#proj2").classList.remove("tile-shad-dark");
-    });
-
-    document.querySelector("#proj3").addEventListener("mouseover", function () {
-        document.querySelector("#proj3").classList.add("tile-shad-dark");
-    });
-
-    document.querySelector("#proj3").addEventListener("mouseout", function () {
-        document.querySelector("#proj3").classList.remove("tile-shad-dark");
-    });
-
+    function place() {
+      if (!current || !current.offsetWidth) return;
+      pill.style.setProperty("--x", current.offsetLeft + "px");
+      pill.style.setProperty("--w", current.offsetWidth + "px");
+    }
+    function set(el) {
+      current = el;
+      items.forEach((i) => (i.dataset.active = String(i === el)));
+      place();
     }
 
-    
-}
+    set(current);
+    requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.add("ready")));
+    if ("ResizeObserver" in window) new ResizeObserver(place).observe(container);
+    addEventListener("resize", place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 
-document.querySelector("#work").addEventListener("click", function () {
-    document
-        .getElementById("projects")
-        .scrollIntoView({ behavior: "smooth", block: "center" });
-});
+    return { set, items };
+  }
 
-document.querySelector("#footerEdu").addEventListener("click", function () {
-    document
-        .getElementById("education")
-        .scrollIntoView({ behavior: "smooth", block: "center" });
-});
+  /* Nav tabs with scroll spy */
+  const tabs = $("#tabs");
+  const nav = glide(tabs, $(".item", tabs));
+  const tabBySection = new Map(nav.items.map((a) => [a.getAttribute("href").slice(1), a]));
+  let spyLock = 0;
 
-document.querySelector("#proj1").addEventListener("mouseover", function () {
-    document.querySelector("#proj1").classList.add("tile-shad");
-});
+  nav.items.forEach((a) =>
+    a.addEventListener("click", () => {
+      spyLock = Date.now() + 900;
+      nav.set(a);
+    })
+  );
 
-document.querySelector("#proj1").addEventListener("mouseout", function () {
-    document.querySelector("#proj1").classList.remove("tile-shad");
-});
+  /* Active tab = last section whose top has passed 45% of the viewport.
+     The contact section has no tab, so it falls back to Education. */
+  const sections = $$("[data-section]");
+  const lastTab = tabBySection.get("education");
+  let spyTab = null;
+  let spyRaf = 0;
 
-document.querySelector("#proj2").addEventListener("mouseover", function () {
-    document.querySelector("#proj2").classList.add("tile-shad");
-});
+  function spyUpdate() {
+    spyRaf = 0;
+    if (Date.now() < spyLock) return;
+    const line = innerHeight * 0.45;
+    let current = sections[0];
+    sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) current = s; });
+    const tab = tabBySection.get(current.id) || lastTab;
+    if (tab !== spyTab) { spyTab = tab; nav.set(tab); }
+  }
+  addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(spyUpdate); }, { passive: true });
+  spyUpdate();
 
-document.querySelector("#proj2").addEventListener("mouseout", function () {
-    document.querySelector("#proj2").classList.remove("tile-shad");
-});
+  /* Skill filter */
+  const filter = $("#skill-filter");
+  const chips = $$(".chip");
+  const status = $("#skills-status");
+  const skills = glide(filter, $('[data-filter="all"]', filter));
 
-document.querySelector("#proj3").addEventListener("mouseover", function () {
-    document.querySelector("#proj3").classList.add("tile-shad");
-});
+  skills.items.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const f = btn.dataset.filter;
+      skills.set(btn);
+      skills.items.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      let shown = 0;
+      chips.forEach((chip) => {
+        const match = f === "all" || chip.dataset.groups.split(" ").includes(f);
+        chip.dataset.dim = String(!match);
+        if (match) shown++;
+      });
+      status.textContent = f === "all" ? "Showing all skills" : `Highlighting ${shown} ${f} skills`;
+    })
+  );
 
-document.querySelector("#proj3").addEventListener("mouseout", function () {
-    document.querySelector("#proj3").classList.remove("tile-shad");
-});
+  /* ---------- Origin-aware menus ---------- */
+  const menus = [];
+
+  function initMenu(wrap) {
+    const trigger = $("[aria-haspopup]", wrap);
+    const panel = $(".menu", wrap);
+    const items = $$('[role="menuitem"]', panel);
+
+    function setOrigin() {
+      const ox = trigger.offsetLeft + trigger.offsetWidth / 2 - panel.offsetLeft;
+      const oy = trigger.offsetTop + trigger.offsetHeight / 2 - panel.offsetTop;
+      panel.style.setProperty("--ox", ox + "px");
+      panel.style.setProperty("--oy", oy + "px");
+    }
+    function isOpen() { return panel.classList.contains("is-open"); }
+    function open(focusFirst) {
+      menus.forEach((m) => m !== api && m.close());
+      setOrigin();
+      panel.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      if (trigger.classList.contains("burger")) trigger.setAttribute("aria-label", "Close menu");
+      if (focusFirst) items[0].focus();
+    }
+    function close(returnFocus) {
+      if (!isOpen()) return;
+      panel.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      if (trigger.classList.contains("burger")) trigger.setAttribute("aria-label", "Open menu");
+      if (returnFocus) trigger.focus();
+    }
+
+    trigger.addEventListener("click", (e) => {
+      if (isOpen()) close();
+      else open(e.detail === 0); /* detail 0 means keyboard activation */
+    });
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); open(true); }
+    });
+    panel.addEventListener("keydown", (e) => {
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); close(true); }
+    });
+    items.forEach((a) => a.addEventListener("click", () => close()));
+    wrap.addEventListener("focusout", (e) => {
+      if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close();
+    });
+    addEventListener("resize", () => { if (isOpen()) setOrigin(); });
+
+    const api = { wrap, close };
+    menus.push(api);
+  }
+
+  $$(".menu-wrap").forEach(initMenu);
+  document.addEventListener("pointerdown", (e) => {
+    menus.forEach((m) => { if (!m.wrap.contains(e.target)) m.close(); });
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") menus.forEach((m) => m.close()); });
+
+  /* ---------- Magnetic buttons ---------- */
+  const mags = $$(".magnetic");
+  if (finePointer.matches && !reduceMotion.matches && mags.length) {
+    const PAD = 72;      /* pull starts this far outside the button */
+    const PULL = 0.3;    /* how much of the cursor offset the button follows */
+    const LIMIT = 16;    /* max px the button travels */
+    let raf = 0;
+    let last = null;
+
+    const clamp = (v) => Math.max(-LIMIT, Math.min(LIMIT, v));
+    const reset = (el) => {
+      el.classList.remove("is-magnet");
+      el.style.setProperty("--mx", "0px"); el.style.setProperty("--my", "0px");
+      el.style.setProperty("--ix", "0px"); el.style.setProperty("--iy", "0px");
+      el._mx = 0; el._my = 0;
+    };
+
+    function update() {
+      raf = 0;
+      mags.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2 - (el._mx || 0);
+        const cy = r.top + r.height / 2 - (el._my || 0);
+        const dx = last.clientX - cx;
+        const dy = last.clientY - cy;
+        const near = Math.abs(dx) < r.width / 2 + PAD && Math.abs(dy) < r.height / 2 + PAD;
+        if (near) {
+          const mx = clamp(dx * PULL), my = clamp(dy * PULL);
+          el._mx = mx; el._my = my;
+          el.classList.add("is-magnet");
+          el.style.setProperty("--mx", mx.toFixed(1) + "px");
+          el.style.setProperty("--my", my.toFixed(1) + "px");
+          el.style.setProperty("--ix", (mx * 0.4).toFixed(1) + "px");
+          el.style.setProperty("--iy", (my * 0.4).toFixed(1) + "px");
+        } else if (el.classList.contains("is-magnet")) {
+          reset(el);
+        }
+      });
+    }
+
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      last = e;
+      if (!raf) raf = requestAnimationFrame(update);
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => mags.forEach(reset));
+  }
+
+  /* ---------- Coursework disclosure ---------- */
+  $$(".course-btn").forEach((btn) => {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.dataset.open = String(!open);
+    });
+  });
+})();
