@@ -2,7 +2,7 @@ import { useMemo, useRef, useLayoutEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { buildVoxels } from "./avatar.js";
+import { buildVoxels, AVATAR, LENSES } from "./avatar.js";
 import { state, STOPS } from "../state.js";
 
 const SUIT = "#f3efe6";
@@ -53,6 +53,53 @@ function Limb({ from, to, r = 0.16, color = SUIT }) {
       <capsuleGeometry args={[r, len, 8, 16]} />
       <meshStandardMaterial color={color} roughness={0.7} />
     </mesh>
+  );
+}
+
+// Thin frames in front of the face, with see-through lenses, like the icon.
+function Glasses() {
+  const rows = AVATAR.length, cols = AVATAR[0].length;
+  const t = 0.32;     // frame thickness, in voxels
+  const z = 0.78;     // just in front of the face
+  const px = (c) => (c - (cols - 1) / 2) * V;
+  const py = (r) => ((rows - 1) / 2 - r) * V;
+  const bars = [];
+  const bar = (x, y, w, h, d = t, zz = z) => bars.push({ x, y, z: zz * V, w: w * V, h: h * V, d: d * V });
+  LENSES.forEach(([c0, r0, c1, r1]) => {
+    const left = px(c0) - V / 2, right = px(c1) + V / 2;
+    const top = py(r0) + V / 2, bottom = py(r1) - V / 2;
+    const w = (right - left) / V, h = (top - bottom) / V;
+    const cx = (left + right) / 2, cy = (top + bottom) / 2;
+    bar(cx / V, top / V - t / 2, w, t);
+    bar(cx / V, bottom / V + t / 2, w, t);
+    bar(left / V + t / 2, cy / V, t, h);
+    bar(right / V - t / 2, cy / V, t, h);
+  });
+  // Bridge between the lenses.
+  const [, r0] = LENSES[0];
+  const bridgeL = px(LENSES[0][2]) + V / 2, bridgeR = px(LENSES[1][0]) - V / 2;
+  bar((bridgeL + bridgeR) / 2 / V, py(r0) / V + 0.1, (bridgeR - bridgeL) / V, t);
+  // Temples running back to the ears.
+  const outerL = px(LENSES[0][0]) - V / 2, outerR = px(LENSES[1][2]) + V / 2;
+  const ty = py(r0) / V + 0.1;
+  bar(outerL / V - 0.3, ty, t, t, 5.2, z - 2.6);
+  bar(outerR / V + 0.3, ty, t, t, 5.2, z - 2.6);
+
+  return (
+    <group>
+      {bars.map((b, i) => (
+        <mesh key={i} position={[b.x * V, b.y * V, b.z]}>
+          <boxGeometry args={[b.w, b.h, b.d]} />
+          <meshStandardMaterial color="#111014" roughness={0.35} />
+        </mesh>
+      ))}
+      {LENSES.map(([c0, r0, c1, r1], i) => (
+        <mesh key={"l" + i} position={[(px(c0) + px(c1)) / 2, (py(r0) + py(r1)) / 2, z * V]}>
+          <planeGeometry args={[(c1 - c0 + 1) * V, (r1 - r0 + 1) * V]} />
+          <meshPhysicalMaterial color="#dff1ff" transparent opacity={0.12} roughness={0.05} clearcoat={1} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -127,6 +174,9 @@ export default function Astronaut() {
         onPointerOut={() => (document.body.style.cursor = "")}>
         {/* Head and helmet */}
         <group ref={head} position={[0, 0.95, 0]}>
+          <group position={[0, 0.02, 0.12]}>
+            <Glasses />
+          </group>
           <VoxelHead />
           <mesh>
             <sphereGeometry args={[0.82, 48, 48]} />
