@@ -283,6 +283,54 @@ h1 {
   border-radius: 999px 999px 28px 28px; background: var(--track);
 }
 
+/* ---------- Easter egg: portrait link, arrow hint, launch ---------- */
+.egg { position: relative; display: block; border-radius: 999px 999px 28px 28px; cursor: pointer; }
+.egg img { transition: transform 0.5s var(--spring); }
+.egg:hover img, .egg:focus-visible img { transform: scale(1.025) rotate(-1deg); }
+.egg:active img { transform: scale(0.97, 0.95); }
+.portrait.squish .egg img { animation: squish 0.6s var(--ease); }
+@keyframes squish {
+  30% { transform: scale(1.04, 0.94); }
+  55% { transform: scale(0.97, 1.04); }
+  75% { transform: scale(1.01, 0.99); }
+}
+
+.egg-hint {
+  position: absolute; left: -150px; top: -46px; z-index: 2;
+  color: var(--muted); pointer-events: none;
+}
+.egg-arrow { overflow: visible; }
+.egg-label {
+  position: absolute; left: -18px; top: -18px; white-space: nowrap;
+  font: 600 1.55rem/1 "Caveat", cursive; color: var(--ink); rotate: -8deg;
+}
+.egg-draw { stroke-dasharray: 220; stroke-dashoffset: 220; }
+.egg-head, .egg-label { opacity: 0; transition: opacity 0.3s; }
+.egg-hint.show .egg-draw { transition: stroke-dashoffset 0.9s var(--ease); stroke-dashoffset: 0; }
+.egg-hint.show .egg-head { opacity: 1; transition-delay: 0.85s; }
+.egg-hint.show .egg-label { opacity: 1; }
+.egg-hint.hide .egg-draw { transition: stroke-dashoffset 0.6s ease-in; stroke-dashoffset: -220; }
+
+.egg-canvas { position: fixed; z-index: 80; pointer-events: none; border-radius: 999px 999px 28px 28px; }
+.egg-warp {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; background: #0d0a24;
+  clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%));
+  transition: clip-path 0.75s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.egg-warp.go { clip-path: circle(150vmax at var(--cx, 50%) var(--cy, 50%)); }
+
+@media (max-width: 860px) {
+  .hero-grid { gap: 110px; }
+  .egg-hint { left: auto; right: -46px; top: -100px; }
+  .egg-arrow { transform: scaleX(-1) rotate(12deg); }
+  .egg-label { left: auto; right: 4px; top: -16px; rotate: 6deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-draw { stroke-dashoffset: 0; }
+  .egg-head, .egg-label { opacity: 1; }
+}
+
 @media (max-width: 860px) {
   .hero { padding: 120px 0 80px; }
   .hero-grid { grid-template-columns: 1fr; gap: 56px; }
