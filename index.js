@@ -213,6 +213,136 @@
     document.addEventListener("pointerleave", () => mags.forEach(reset));
   }
 
+  /* ---------- Easter egg ---------- */
+  const egg = $("#egg");
+  const hint = $("#egg-hint");
+  const portrait = $(".portrait");
+  let found = false;
+  try { found = localStorage.getItem("egg-found") === "1"; } catch (e) { /* storage unavailable */ }
+
+  /* Arrived back from the space page: clean the URL. */
+  if (location.search.includes("from=space")) history.replaceState(null, "", location.pathname + location.hash);
+
+  /* Dotted arrow: draws in, the portrait squishes, it erases, repeats. */
+  /* Visitors who already found it get a different nudge instead of no arrow. */
+  if (found) $(".egg-label", hint).textContent = "go again?";
+  if (!reduceMotion.matches) {
+    let timers = [];
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const cycle = () => {
+      hint.classList.remove("hide");
+      hint.classList.add("show");
+      timers.push(setTimeout(() => {
+        portrait.classList.remove("squish"); void portrait.offsetWidth; portrait.classList.add("squish");
+      }, 900));
+      timers.push(setTimeout(() => { hint.classList.remove("show"); hint.classList.add("hide"); }, 3400));
+      timers.push(setTimeout(() => { hint.classList.remove("hide"); }, 4100));
+      timers.push(setTimeout(cycle, 7500));
+    };
+    timers.push(setTimeout(cycle, 2600));
+    egg.addEventListener("pointerenter", () => { clear(); hint.classList.remove("show"); hint.classList.add("hide"); });
+    egg.addEventListener("pointerleave", () => { timers.push(setTimeout(cycle, 2000)); });
+  }
+
+  /* Draw an image into a box like object-fit: cover with a vertical focus point. */
+  function drawCover(ctx, image, w, h, focusY) {
+    const ir = image.naturalWidth / image.naturalHeight;
+    const br = w / h;
+    let sw = image.naturalWidth, sh = image.naturalHeight, sx = 0, sy = 0;
+    if (ir > br) { sw = sh * br; sx = (image.naturalWidth - sw) / 2; }
+    else { sh = sw / br; sy = (image.naturalHeight - sh) * focusY; }
+    ctx.drawImage(image, sx, sy, sw, sh, 0, 0, w, h);
+  }
+
+  /* Draw `image` into ctx at a pixel size of `cell` CSS px. */
+  function pixelate(ctx, tiny, image, w, h, cell, focusY, dpr) {
+    const tw = Math.max(1, Math.round(w / cell)), th = Math.max(1, Math.round(h / cell));
+    tiny.width = tw; tiny.height = th;
+    drawCover(tiny.getContext("2d"), image, tw, th, focusY);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(tiny, 0, 0, tw, th, 0, 0, w * dpr, h * dpr);
+  }
+
+  const loadImg = (src) => new Promise((res) => {
+    const i = new Image();
+    i.onload = () => res(i); i.onerror = () => res(null);
+    i.src = src;
+  });
+
+  let launching = false;
+  async function launch(href) {
+    if (launching) return;
+    launching = true;
+    try { localStorage.setItem("egg-found", "1"); } catch (e) { /* storage unavailable */ }
+    if (reduceMotion.matches) { location.href = href; return; }
+
+    const photo = $("img", egg);
+    photo.style.transform = "none";
+    const r = photo.getBoundingClientRect();
+    const avatar = await loadImg("./title_icon2.png");
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const cv = document.createElement("canvas");
+    cv.className = "egg-canvas";
+    Object.assign(cv.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext("2d");
+    const tiny = document.createElement("canvas");
+    document.body.appendChild(cv);
+    photo.style.visibility = "hidden";
+
+    const warp = document.createElement("div");
+    warp.className = "egg-warp";
+    warp.style.setProperty("--cx", r.left + r.width / 2 + "px");
+    warp.style.setProperty("--cy", r.top + r.height / 2 + "px");
+    document.body.appendChild(warp);
+
+    const start = performance.now();
+    const A = 520, B = 420; /* pixelate the photo, then morph into the avatar */
+    /* The avatar is a ~21-pixel-tall image: match its grid so the cubes land crisp. */
+    const maxCell = r.height / 21.45;
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    let warped = false;
+
+    (function frame(now) {
+      const t = now - start;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (t < A) {
+        pixelate(ctx, tiny, photo, r.width, r.height, 1 + ease(t / A) * (maxCell - 1), 0.18, dpr);
+      } else {
+        const k = Math.min(1, (t - A) / B);
+        pixelate(ctx, tiny, photo, r.width, r.height, maxCell, 0.18, dpr);
+        if (avatar) {
+          ctx.globalAlpha = k;
+          pixelate(ctx, tiny, avatar, r.width, r.height, maxCell, 0.5, dpr);
+          ctx.globalAlpha = 1;
+        }
+        const s = 1 + Math.sin(k * Math.PI) * 0.08;
+        cv.style.transform = `scale(${s}, ${2 - s})`;
+      }
+      if (t > A + B - 120 && !warped) {
+        warped = true;
+        requestAnimationFrame(() => warp.classList.add("go"));
+        setTimeout(() => { location.href = href; }, 780);
+      }
+      if (t < A + B + 900) requestAnimationFrame(frame);
+    })(start);
+  }
+
+  egg.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    launch(egg.href);
+  });
+
+  /* Coming back with the browser's back button restores this page from cache: clean up. */
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    $$(".egg-canvas, .egg-warp").forEach((n) => n.remove());
+    const photo = $("img", egg);
+    photo.style.visibility = ""; photo.style.transform = "";
+    launching = false;
+  });
+
   /* ---------- Coursework disclosure ---------- */
   $$(".course-btn").forEach((btn) => {
     const panel = document.getElementById(btn.getAttribute("aria-controls"));
